@@ -1,0 +1,6 @@
+{
+  "name": "Nexa",
+  "description": "Messaging and communication app with real-time chats, groups, and an optional AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

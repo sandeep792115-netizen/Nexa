@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "PublicUser": {
+      "title": "PublicUser",
+      "description": "Non-PII public profile visible to signed-in users by direct UID lookup.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "username": { "type": "string", "description": "Display casing of unique username (3-24 chars)." },
+        "usernameLower": { "type": "string", "description": "Lowercase unique username for lookup." },
+        "displayName": { "type": "string", "description": "User display name (1-60 chars)." },
+        "bio": { "type": "string", "description": "Short biography (0-240 chars)." },
+        "photoUrl": { "type": "string", "description": "Optional HTTPS profile photo URL." },
+        "showOnline": { "type": "boolean" },
+        "showLastSeen": { "type": "boolean" },
+        "online": { "type": "boolean" },
+        "allowUnknownMessages": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "username", "usernameLower", "displayName", "bio", "showOnline", "showLastSeen", "online", "allowUnknownMessages", "createdAt", "updatedAt"]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Owner-only private profile and privacy settings containing PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "description": "Private email address, never exposed publicly." },
+        "savedBio": { "type": "string", "description": "Canonical owner-only copy of bio retained when bioVisibility is nobody." },
+        "savedPhotoUrl": { "type": "string", "description": "Canonical owner-only HTTPS profile photo URL retained when profilePhotoVisibility is nobody." },
+        "readReceipts": { "type": "boolean" },
+        "typingIndicators": { "type": "boolean" },
+        "profilePhotoVisibility": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "bioVisibility": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "aiEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "readReceipts", "typingIndicators", "profilePhotoVisibility", "bioVisibility", "aiEnabled", "createdAt", "updatedAt"]
+    },
+    "PublicKeyBundle": {
+      "title": "PublicKeyBundle",
+      "description": "Public-only Tink HPKE (X25519) and Ed25519 identity key bundle readable by UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "protocol": { "type": "string", "enum": ["tink-hpke-x25519-ed25519-aes256gcm-v1"] },
+        "keyVersion": { "type": "integer", "description": "Monotonic positive key version incremented on rotation or reinstall." },
+        "deviceId": { "type": "string", "description": "Client-generated device identifier (1-64 chars)." },
+        "hpkePublicKeyB64": { "type": "string", "description": "Base64-encoded Tink HPKE X25519 public keyset." },
+        "signingPublicKeyB64": { "type": "string", "description": "Base64-encoded Tink Ed25519 public verifying keyset." },
+        "fingerprint": { "type": "string", "description": "Lowercase 64-hex SHA-256 fingerprint of the HPKE and Ed25519 public keys." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "protocol", "keyVersion", "deviceId", "hpkePublicKeyB64", "signingPublicKeyB64", "fingerprint", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Unique lowercase username reservation mapped to a UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "usernameLower": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLower", "displayName", "createdAt"]
+    },
+    "DeviceRecord": {
+      "title": "DeviceRecord",
+      "description": "Registered active client device owned by a user.",
+      "type": "object",
+      "properties": {
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string", "enum": ["android"] },
+        "appVersion": { "type": "string" },
+        "pushToken": { "type": "string" },
+        "registeredAt": { "type": "string", "format": "date-time" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceName", "platform", "appVersion", "registeredAt", "lastActiveAt"]
+    },
+    "ChatPref": {
+      "title": "ChatPref",
+      "description": "Owner-only per-conversation preferences (pin, archive, mute, read watermark).",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "muted": { "type": "boolean" },
+        "customSound": { "type": "string" },
+        "clearedBeforeMs": { "type": "integer" },
+        "unreadCount": { "type": "integer" },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "pinned", "archived", "muted", "clearedBeforeMs", "unreadCount", "updatedAt"]
+    },
+    "BlockRecord": {
+      "title": "BlockRecord",
+      "description": "Owner-only blocked user record.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string" },
+        "blockedUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "blockedUsername", "createdAt"]
+    },
+    "BookmarkRecord": {
+      "title": "BookmarkRecord",
+      "description": "Owner-only bookmarked message reference.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "messageId", "senderName", "body", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct, group, or saved-notes conversation.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group", "saved"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "announcement": { "type": "string" },
+        "communityId": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "disappearingSeconds": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "moderatorUids": { "type": "array" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "description", "disappearingSeconds", "createdBy", "memberUids", "adminUids", "moderatorUids", "lastMessageText", "lastMessageSenderId", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Conversation message with denormalized memberUids for rule-aligned list queries.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "image", "video", "audio", "document", "location", "poll", "system", "voice_note", "local_attachment"] },
+        "body": { "type": "string" },
+        "replyToId": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "forwarded": { "type": "boolean" },
+        "edited": { "type": "boolean" },
+        "editedHistory": { "type": "array" },
+        "deletedForEveryone": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "hiddenForUids": { "type": "array" },
+        "deliveredToUids": { "type": "array" },
+        "readByUids": { "type": "array" },
+        "reactions": { "type": "object" },
+        "locationLat": { "type": "number" },
+        "locationLng": { "type": "number" },
+        "locationLabel": { "type": "string" },
+        "pollQuestion": { "type": "string" },
+        "pollOptions": { "type": "array" },
+        "pollVotes": { "type": "object" },
+        "localMediaId": { "type": "string" },
+        "mediaUrl": { "type": "string", "description": "Validated Firebase Storage download URL for cloud media messages." },
+        "mediaStoragePath": { "type": "string" },
+        "mediaMimeType": { "type": "string" },
+        "mediaFileName": { "type": "string" },
+        "mediaSizeBytes": { "type": "integer", "description": "Media attachment size in bytes (up to 52 MiB including StreamingAead encryption overhead)." },
+        "mediaDurationSec": { "type": "integer" },
+        "expiresAtMs": { "type": "integer" },
+        "scheduledForMs": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "e2eeVersion": { "type": "integer", "description": "0 for unencrypted (system, poll, or legacy); 1 for Tink HPKE + Ed25519 + AES-256-GCM." },
+        "e2eeCiphertext": { "type": "string", "description": "Base64 AES-256-GCM encrypted payload JSON (up to 24,000 chars)." },
+        "e2eeRecipients": { "type": "object", "description": "Map of recipient UID to HPKE-wrapped per-message symmetric key (1-50 entries)." },
+        "e2eeSignature": { "type": "string", "description": "Base64 Ed25519 signature over canonical envelope transcript." },
+        "e2eeSenderKeyVersion": { "type": "integer", "description": "Sender keyVersion used to sign the message (0 when unencrypted)." },
+        "e2eeSenderFingerprint": { "type": "string", "description": "Lowercase 64-hex fingerprint of sender's identity key." },
+        "clientCreatedAtMs": { "type": "integer", "description": "Optional client-side creation epoch ms for deterministic same-timestamp tie-breaking." },
+        "clientSeq": { "type": "integer", "description": "Optional client-side monotonic sequence number for deterministic same-millisecond tie-breaking." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "editedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderName", "type", "body", "forwarded", "edited", "deletedForEveryone", "pinned", "hiddenForUids", "deliveredToUids", "readByUids", "reactions", "memberUids", "createdAt", "updatedAt"]
+    },
+    "TypingStatus": {
+      "title": "TypingStatus",
+      "description": "Ephemeral typing indicator for a conversation member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "typing": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "typing", "memberUids", "updatedAt"]
+    },
+    "JoinRequest": {
+      "title": "JoinRequest",
+      "description": "Admin-reviewed request to join a private group via an invite code.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "adminUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "inviteCode", "adminUids", "status", "createdAt", "updatedAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "Admin-created invite code metadata for a group.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "title": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "adminUids": { "type": "array" },
+        "revoked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "title", "createdBy", "adminUids", "revoked", "createdAt", "updatedAt"]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "Collection of related groups managed by community admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "announcement": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "adminUids": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "groupIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "createdBy", "adminUids", "memberUids", "groupIds", "createdAt", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "One-to-one WebRTC call signaling session and history record (DTLS-SRTP media, Firestore SDP/ICE signaling).",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "callerId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "calleeId": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "callType": { "type": "string", "enum": ["audio", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "signaling_active", "connected", "reconnecting", "ended", "rejected", "missed", "cancelled"] },
+        "durationSeconds": { "type": "integer" },
+        "offerSdp": { "type": "string" },
+        "offerType": { "type": "string", "enum": ["offer"] },
+        "answerSdp": { "type": "string" },
+        "answerType": { "type": "string", "enum": ["answer"] },
+        "iceRestartCount": { "type": "integer" },
+        "offerUpdatedAt": { "type": "string", "format": "date-time" },
+        "answerUpdatedAt": { "type": "string", "format": "date-time" },
+        "connectedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "callerId", "callerName", "calleeId", "calleeName", "participantUids", "callType", "status", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "IceCandidateRecord": {
+      "title": "IceCandidateRecord",
+      "description": "Immutable WebRTC ICE candidate exchanged between call participants.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "role": { "type": "string", "enum": ["caller", "callee"] },
+        "participantUids": { "type": "array" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "candidate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "role", "participantUids", "sdpMid", "sdpMLineIndex", "candidate", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Immutable abuse/safety report submitted by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["submitted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetUserId", "reason", "details", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publicUsers/{uid}": { "schema": { "$ref": "#/entities/PublicUser" }, "description": "Non-PII public user profiles." },
+    "/keyBundles/{uid}": { "schema": { "$ref": "#/entities/PublicKeyBundle" }, "description": "Public-only E2EE key bundles (direct lookup only)." },
+    "/users/{uid}": { "schema": { "$ref": "#/entities/PrivateUser" }, "description": "Private owner-only user profile and settings." },
+    "/users/{uid}/devices/{deviceId}": { "schema": { "$ref": "#/entities/DeviceRecord" }, "description": "User's registered devices." },
+    "/users/{uid}/chatPrefs/{conversationId}": { "schema": { "$ref": "#/entities/ChatPref" }, "description": "User's per-chat preferences." },
+    "/users/{uid}/blocks/{blockedUid}": { "schema": { "$ref": "#/entities/BlockRecord" }, "description": "User's blocked accounts." },
+    "/users/{uid}/bookmarks/{bookmarkId}": { "schema": { "$ref": "#/entities/BookmarkRecord" }, "description": "User's bookmarked messages." },
+    "/usernames/{usernameLower}": { "schema": { "$ref": "#/entities/UsernameClaim" }, "description": "Unique lowercase username claims." },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Direct, group, and saved conversations." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Messages inside a conversation." },
+    "/conversations/{conversationId}/typing/{uid}": { "schema": { "$ref": "#/entities/TypingStatus" }, "description": "Typing indicators inside a conversation." },
+    "/conversations/{conversationId}/joinRequests/{uid}": { "schema": { "$ref": "#/entities/JoinRequest" }, "description": "Join requests for private groups." },
+    "/groupInvites/{code}": { "schema": { "$ref": "#/entities/GroupInvite" }, "description": "Invite codes for groups." },
+    "/communities/{communityId}": { "schema": { "$ref": "#/entities/Community" }, "description": "Communities grouping multiple chats." },
+    "/calls/{callId}": { "schema": { "$ref": "#/entities/CallSession" }, "description": "1:1 WebRTC call signaling sessions and history." },
+    "/calls/{callId}/candidates/{candidateId}": { "schema": { "$ref": "#/entities/IceCandidateRecord" }, "description": "Participant-only WebRTC ICE candidates." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "Abuse and safety reports." }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('presenceAcl').child($uid).child(auth.uid).val() === true)",
+        "sessions": {
+          "$deviceId": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['state', 'updatedAt']) && (newData.child('state').val() === 'online' || newData.child('state').val() === 'offline' || newData.child('state').val() === 'background') && newData.child('updatedAt').isNumber()"
+          }
+        },
+        "lastActiveAt": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "typing": {
+      "$conversationId": {
+        ".read": "auth != null && root.child('conversationMembers').child($conversationId).child(auth.uid).val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('conversationMembers').child($conversationId).child(auth.uid).val() === true",
+          ".validate": "!newData.exists() || (newData.hasChildren(['activity', 'updatedAt', 'displayName']) && newData.child('displayName').isString() && newData.child('displayName').val().length <= 60 && newData.child('updatedAt').isNumber())"
+        }
+      }
+    }
+  }
+}

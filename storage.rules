@@ -1,0 +1,85 @@
+rules_version = '2';
+
+// Cloud Storage security rules for Nexa (project: gen-lang-client-0545965077).
+// Enable Cloud Storage in Firebase Console and deploy these rules via
+// Firebase Console -> Storage -> Rules or `firebase deploy --only storage`.
+//
+// Named Firestore database note:
+// Nexa uses the named Firestore database
+// `ai-studio-android-nexa-db5a1b07-e0fc-4421-914f-d1b4deaa45d2`. Standard Storage
+// cross-service `firestore.get()` targets only `(default)`. Accordingly, these rules:
+//   1. Enforce authenticated per-user write ownership, path segment validation,
+//      file size caps, and allowlisted MIME types on upload.
+//   2. Require Firebase Auth on reads; download URLs contain unguessable Firebase
+//      download tokens and are stored inside Firestore messages gated to
+//      conversation members (`request.auth.uid in memberUids`).
+// For strict bucket-level membership enforcement against a named Firestore database,
+// serve reads/writes through a Cloud Function issuing short-lived V4 signed URLs.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidSegment(s) {
+      return s.size() >= 1 && s.size() <= 128 && s.matches('^[a-zA-Z0-9._\\-]+$') && !s.matches('.*\\.\\..*');
+    }
+
+    function isAllowedImage() {
+      return request.resource.contentType != null &&
+        request.resource.contentType.matches('^image/(jpeg|png|webp|gif)$') &&
+        request.resource.size <= 15 * 1024 * 1024;
+    }
+
+    function isAllowedVideo() {
+      return request.resource.contentType != null &&
+        request.resource.contentType.matches('^video/(mp4|webm)$') &&
+        request.resource.size <= 50 * 1024 * 1024;
+    }
+
+    function isAllowedAudio() {
+      return request.resource.contentType != null &&
+        request.resource.contentType.matches('^audio/(mp4|m4a|mpeg|ogg|wav|aac)$') &&
+        request.resource.size <= 18 * 1024 * 1024;
+    }
+
+    function isAllowedDocument() {
+      return request.resource.contentType != null &&
+        request.resource.contentType in [
+          'application/pdf',
+          'text/plain',
+          'text/csv',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/zip'
+        ] &&
+        request.resource.size <= 25 * 1024 * 1024;
+    }
+
+    function isAllowedEncryptedBlob(fileName) {
+      return request.resource.contentType == 'application/octet-stream' &&
+        fileName.matches('.*\\.enc$') &&
+        request.resource.size <= 52 * 1024 * 1024;
+    }
+
+    match /conversations/{conversationId}/messages/{uploaderUid}/{fileName} {
+      allow get: if isSignedIn() && isValidSegment(conversationId) && isValidSegment(fileName);
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        request.auth.uid == uploaderUid &&
+        isValidSegment(conversationId) &&
+        isValidSegment(fileName) &&
+        request.resource != null &&
+        request.resource.size > 0 &&
+        (isAllowedEncryptedBlob(fileName) || isAllowedImage() || isAllowedVideo() || isAllowedAudio() || isAllowedDocument());
+      allow update: if false;
+      allow delete: if isSignedIn() && request.auth.uid == uploaderUid;
+    }
+  }
+}

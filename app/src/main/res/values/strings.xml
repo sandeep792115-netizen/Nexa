@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Nexa</string>
+    <string name="app_tagline">Connect without limits.</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_updates">Updates</string>
+    <string name="nav_communities">Communities</string>
+    <string name="nav_assistant">Assistant</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_continue_google">Sign in with Google</string>
+    <string name="action_get_started">Get started</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_back">Back</string>
+    <string name="e2ee_honest_notice">New text, reply, location, and media messages use client-side end-to-end encryption (Google Tink: RFC 9180 HPKE X25519 + AES-256-GCM, Ed25519 sender signatures, AES-256-GCM-HKDF streaming for files). Keys live only on this device wrapped by Android Keystore. This is NOT Signal Double Ratchet (no per-message forward secrecy or post-compromise security if a long-term key is extracted). System messages, polls, stickers, legacy messages, and metadata (sender, timestamps, member lists, reactions, receipts) are not end-to-end encrypted.</string>
+    <string name="e2ee_chat_banner">New messages and shared media are encrypted on-device for current members (HPKE X25519 + AES-256-GCM, Ed25519 signed). Polls, stickers, system notices, and metadata are not encrypted. Verify safety numbers in the menu for 1-to-1 chats.</string>
+    <string name="e2ee_protocol_details">Protocol: HPKE-v1 (DHKEM_X25519_HKDF_SHA256 / AES-256-GCM) + Ed25519 via Google Tink. Single-device keys (no encrypted backup). Rotate keys manually if you suspect compromise.</string>
+    <string name="presence_transport_notice">Live presence uses multi-device server-timestamped heartbeats in Cloud Firestore (presence/{uid}/sessions/{deviceId}) with stale-session TTLs and a reconnect grace window. Firebase Realtime Database (.info/connected and onDisconnect()) rules are bundled in database.rules.json and activate once RTDB is provisioned in Firebase Console.</string>
+    <string name="storage_notice">Shared media, voice messages, and video messages are stream-encrypted on-device (AES-256-GCM-HKDF) before uploading to Firebase Cloud Storage (enable the bucket and deploy storage.rules in Firebase Console). Items in the Local Vault stay privately on this device.</string>
+    <string name="fcm_notice">Local message notification channels are active while Nexa is running. Waking a force-stopped or dozed device requires configuring Firebase Cloud Messaging and a server-side sender.</string>
+    <string name="ai_privacy_notice">Nexa Assistant is optional. Private messages and audio are never sent automatically — only the exact preview or audio file you explicitly approve is sent to Gemini on Google servers via Firebase AI Logic (protected by App Check, not end-to-end encrypted).</string>
+    <string name="stickers_notice">Built-in emojis and Nexa stickers work completely offline. Online GIF search requires adding a third-party GIF API key.</string>
+    <string name="media_upload_queued">Waiting for connection…</string>
+    <string name="media_upload_sending">Finalizing message…</string>
+    <string name="media_cancel_upload">Cancel upload</string>
+    <string name="media_retry_upload">Retry upload</string>
+    <string name="media_open_document">Open document</string>
+    <string name="media_play_video">Play video</string>
+</resources>
